@@ -1,7 +1,7 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch: # امکان اجرای دستی
+  workflow_dispatch:
   push:
     branches: [ main, master ]
 
@@ -26,8 +26,13 @@ jobs:
       - name: Prepare Web Assets
         run: |
           mkdir -p www
-          # کپی کردن تمام فایل‌های بازی به پوشه www به جز پوشه گیت‌هاب
-          rsync -av --progress . www/ --exclude .git --exclude .github --exclude www
+          unzip -o "*.zip" -d www/
+          if [ ! -f www/index.html ]; then
+            SUBDIR=$(find www -name "index.html" -exec dirname {} \; | head -n 1)
+            if [ -n "$SUBDIR" ]; then
+              mv "$SUBDIR"/* www/
+            fi
+          fi
 
       - name: Initialize Capacitor and Add Android
         run: |
